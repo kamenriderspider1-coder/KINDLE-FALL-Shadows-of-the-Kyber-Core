@@ -1,43 +1,47 @@
-# Kindlefall
+# Kindle Fall: Shadows of the Kyber Core
 
-An original sword-fighting game that runs in a web page, with a VR mode for headset browsers. Everything in it (world, enemies, models, sound) is made in code. The only library is three.js (MIT), included in this folder.
+A 3D browser prototype with an experimental headset-browser VR mode. The current project is the reference source for a planned standalone Meta Quest port.
 
-## Play
-It needs a web server, because browsers won't load the scripts from a double-clicked file. With GitHub Pages: Settings > Pages > Deploy from a branch, pick the branch and `/ (root)`. Then open the Pages link on a phone, a computer or in the Quest browser and press Enter VR.
-To run it on a computer: `python3 -m http.server` in this folder, then open http://localhost:8000.
+## Current project status
 
-## Files
-- `core.js` rules: hits, damage, splitting and joining, bot thinking, waves. No graphics, so it can be tested alone.
-- `gfx.js` models and the 3 stylized arenas. `maps.js` the 6 realistic arenas, with generated textures and skies. `audio.js` sound. `game.js` player, controls, menus, matches.
-- `tests/core.test.mjs`: run `node tests/core.test.mjs`.
+**This branch is not yet a native Quest application and does not contain a ready-to-install APK.** The existing runtime uses Three.js, browser WebGL, browser WebXR, Web Audio, and browser `localStorage`. A native standalone release needs a separate Android/OpenXR client and real-headset testing.
 
-## Status
-| Feature | Status |
-|---|---|
-| Fighting, blocking, parrying, orb deflecting | Tested in a browser |
-| Six blade builds, bench, split and join | Tested in a browser and an emulated Quest 2 |
-| Hilt parts: 10 slots, 20 variants each | Tested in a browser |
-| 200 crystals (20 families, 10 cuts) | Tested in a browser |
-| Coupler: any build joins or splits | Tested in a browser |
-| 20 armor pieces, horn crown, 4 crimson bots (Vharok, Skelda, Morrun, Ixxet) | Tested in a browser |
-| Shove, hold and throw, leap, dash | Tested in a browser |
-| Bots: 3 bodies, 5 skill levels, 6 tempers, squads | Tested in a browser |
-| Duel, Survival, Squad battle, Training; 9 arenas (3 stylized, 6 realistic) | Tested in a browser |
-| VR with two controllers | Emulated Quest 2 only |
-| VR bare hands | Emulated Quest 2 only |
-| VR prop mode (one controller, one bare hand) | Built, not tested together. Needs the headset browser to report both at once |
-| Frame rate on a real Quest 2 | Not measured |
-| Guns and weapon workshop, neutral team, bot names and gear, progression | Not started |
+## Browser prototype
 
-Saves stay in the browser that made them.
+The project uses locally included Three.js modules. Most scene geometry, materials, skies, and sound are generated in code.
 
-## Town and space update
-| Feature | State |
-|---|---|
-| Male / female husk pick on first launch | Done (changeable under Your husk) |
-| Guns: 3 blasters, reload (V or Gun button; VR: main stick press) | Done, basic |
-| Town with food, armor and weapon shops, sparks currency | Done, basic |
-| Roaming NPCs: villagers, guards, raiders | Done, basic |
-| Ship: manual climb, steering between 6 planets, landing | Done, basic (landing glide is automatic) |
-| Your place with placeable furniture | Done, basic |
-| Online multiplayer, invites, ground vehicles | Not built (online needs a server) |
+To run on a computer, serve the folder with a local web server, for example:
+
+```sh
+python3 -m http.server
+```
+
+Then open `http://localhost:8000`. A headset-browser VR session requires a browser and secure hosting environment that support WebXR.
+
+## Repository guide
+
+- `game.js`: browser runtime, menus, player state, and browser WebXR integration.
+- `gfx.js`: procedural geometry and visual materials.
+- `maps.js`: generated environment maps and textures.
+- `world.js`: prototype world locations, spacecraft travel, home interior, and furniture.
+- `audio.js`: synthesized browser audio.
+- `core.js`: shared game rules and simulation helpers.
+- `tests/core.test.mjs`: Node.js tests for the pure JavaScript core.
+
+## Quest port documentation
+
+- [Native Quest port blueprint](docs/QUEST_NATIVE_PORT.md)
+- [Offline and Quest readiness audit](docs/OFFLINE_AUDIT.md)
+
+The native port plan targets Quest 2 as the baseline, with separately scaled profiles for Quest Pro, Quest 3, Quest 3S, and compatible future Quest devices. Offline exploration, home editing, friendly NPCs, and local saves are core requirements. Multiplayer is a separate optional online layer.
+
+## Current limitations
+
+- No Android Gradle project or native OpenXR client is present yet.
+- No signed native APK has been produced or tested.
+- Real Quest 2 performance has not been measured.
+- The browser page currently requests Google Fonts from an external stylesheet.
+- Browser saves remain in the browser profile.
+- The existing prototype content is much smaller than the full planned world and customization catalog.
+
+See the port blueprint for phased implementation and release acceptance checks.
