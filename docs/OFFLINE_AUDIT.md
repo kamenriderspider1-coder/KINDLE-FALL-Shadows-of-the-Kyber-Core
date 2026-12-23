@@ -14,12 +14,12 @@ Audit target: `quest-native-foundation` branch, based on the source currently pr
 | Save data | Browser `localStorage`, key `kindlefall.v1` | Saves belong to the browser profile and are not yet managed by an Android app save layer. |
 | World travel | `world.js` includes six world IDs and a simple spacecraft travel scene | A basic prototype exists; it is not the larger multi-planet design specification. |
 | Home | Basic room and a small set of procedural furniture pieces | A starting point only; not the requested full-scale building catalog. |
-| Network use | No game-data fetch call was found in the inspected gameplay modules | The game logic appears locally generated, but the page still references Google Fonts from an external stylesheet. |
+| Network use | No game-data fetch call or remote asset dependency was found in the inspected gameplay modules; the Google Fonts stylesheet has been removed. | The audited prototype assets are local/generated. A web server is still needed to open the module-based app, and browser offline relaunch is not yet packaged as a PWA. |
 | Multiplayer | README says online multiplayer is not built | Shared rooms require a separate service and should remain optional. |
 
 ## Offline blockers and work
 
-1. **External font stylesheet:** `index.html` loads fonts from Google Fonts. Remove this dependency or bundle licensed font files locally before claiming fully offline browser operation.
+1. **Browser launch/caching:** the module-based page still needs a web server or hosted origin. It has no service worker/PWA cache, so this change does not make the browser version independently installable or guarantee offline relaunch.
 2. **Browser-owned saves:** introduce a versioned save adapter for the native client. Do not rely on a browser profile as the long-term Quest save system.
 3. **WebXR dependency:** the current VR path is browser WebXR. A standalone native release needs an OpenXR client and Quest Android packaging.
 4. **Device performance:** the README records only emulated Quest 2 VR checks and says real Quest 2 frame rate has not been measured. Physical-device profiling is mandatory.
