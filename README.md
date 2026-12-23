@@ -40,7 +40,7 @@ The native port plan targets Quest 2 as the baseline, with separately scaled pro
 - No Android Gradle project or native OpenXR client is present yet.
 - No signed native APK has been produced or tested.
 - Real Quest 2 performance has not been measured.
-- The browser page currently requests Google Fonts from an external stylesheet.
+- The browser page now uses local system/serif font fallbacks and no longer requests Google Fonts. It still needs a web server/hosted origin and is not yet a PWA with offline caching.
 - Browser saves remain in the browser profile.
 - The existing prototype content is much smaller than the full planned world and customization catalog.
 
