@@ -146,7 +146,7 @@ public sealed class QuestXRRuntime : MonoBehaviour
         bool lg = ReadButton(left, CommonUsages.gripButton);
         bool rg = ReadButton(right, CommonUsages.gripButton);
 
-        if (a && !lastA) onConfirm.Invoke();
+        if (a && !lastA) { onConfirm.Invoke(); InteractAlongRay(rightController); }
         if (b && !lastB) { jumpRequested = true; onJump.Invoke(); }
         if (x && !lastX) onCharacterMenu.Invoke();
         if (y && !lastY) onMapMenu.Invoke();
@@ -158,6 +158,15 @@ public sealed class QuestXRRuntime : MonoBehaviour
         lastA=a; lastB=b; lastX=x; lastY=y; lastLeftGrip=lg; lastRightGrip=rg;
     }
 
+    void InteractAlongRay(Transform origin)
+    {
+        if (origin == null) return;
+        if (Physics.Raycast(origin.position, origin.forward, out RaycastHit hit, rayDistance))
+        {
+            var interactable = hit.collider.GetComponentInParent<QuestWorldInteractable>();
+            if (interactable != null) interactable.Interact();
+        }
+    }
     static bool ReadButton(InputDevice device, InputFeatureUsage<bool> usage)
     {
         return device.isValid && device.TryGetFeatureValue(usage, out bool value) && value;
