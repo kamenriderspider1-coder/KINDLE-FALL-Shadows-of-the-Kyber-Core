@@ -184,7 +184,7 @@ public sealed class QuestXRRuntime : MonoBehaviour
         if (held == null) return;
         held.transform.SetParent(null, true);
         Rigidbody body = held.GetComponent<Rigidbody>();
-        if (body != null) body.isKinematic = false;
+        if (body != null) { body.isKinematic = false; body.useGravity = true; }
         held = null;
     }
 
