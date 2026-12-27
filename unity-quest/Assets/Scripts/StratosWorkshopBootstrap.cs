@@ -1,0 +1,56 @@
+using UnityEngine;
+
+/// <summary>Minimal procedural workshop scene so the Unity project has a real boot scene.</summary>
+public sealed class StratosWorkshopBootstrap : MonoBehaviour
+{
+    void Start()
+    {
+        if (FindObjectOfType<DeviceGraphicsProfiles>() == null)
+            new GameObject("Headset Graphics Profiles").AddComponent<DeviceGraphicsProfiles>();
+
+        RenderSettings.ambientLight = new Color(0.28f,0.34f,0.42f);
+        RenderSettings.ambientIntensity = 0.8f;
+        CreateBox("Workshop Floor",new Vector3(0,-0.12f,0),new Vector3(12,0.2f,12),new Color(0.12f,0.16f,0.2f));
+        CreateBox("Fabrication Workbench",new Vector3(0,0.85f,1.5f),new Vector3(2.8f,0.18f,1.2f),new Color(0.12f,0.22f,0.3f));
+        CreateBox("Workbench Base",new Vector3(0,0.4f,1.5f),new Vector3(2.4f,0.8f,0.9f),new Color(0.08f,0.1f,0.14f));
+        CreateBox("Holographic Tablet Shelf",new Vector3(0,1.55f,2.0f),new Vector3(1.5f,0.08f,0.3f),new Color(0.12f,0.45f,0.58f));
+        var surface=new GameObject("Manufacturing Surface").transform;
+        surface.position=new Vector3(0,0.97f,1.5f);
+        var finished=new GameObject("Finished Item Anchor").transform;
+        finished.position=new Vector3(0,1.12f,1.5f);
+        var catalog=ScriptableObject.CreateInstance<FabricationCatalog>();
+        catalog.EnsureGenerated();
+        var bench=new GameObject("Fabrication Workbench System").AddComponent<FabricationWorkbench>();
+        bench.catalog=catalog; bench.manufacturingSurface=surface; bench.finishedItemAnchor=finished;
+        var tablet=new GameObject("Fabrication Tablet Runtime UI").AddComponent<FabricationTabletUI>();
+        tablet.workbench=bench;
+
+        var canvasGo=new GameObject("Tablet Canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+        var canvas=canvasGo.GetComponent<Canvas>(); canvas.renderMode=RenderMode.WorldSpace;
+        canvasGo.transform.position=new Vector3(0,1.8f,2.0f);
+        canvasGo.transform.localScale=Vector3.one*0.002f;
+        var panel=new GameObject("Catalog Panel",typeof(RectTransform),typeof(UnityEngine.UI.Image));
+        panel.transform.SetParent(canvasGo.transform,false);
+        var panelRect=panel.GetComponent<RectTransform>(); panelRect.sizeDelta=new Vector2(900,520);
+        var listGo=new GameObject("Catalog Content",typeof(RectTransform),typeof(UnityEngine.UI.VerticalLayoutGroup));
+        listGo.transform.SetParent(panel.transform,false);
+        var listRect=listGo.GetComponent<RectTransform>(); listRect.anchorMin=new Vector2(0.02f,0.02f); listRect.anchorMax=new Vector2(0.98f,0.98f); listRect.offsetMin=Vector2.zero; listRect.offsetMax=Vector2.zero;
+        var scroll=listGo.AddComponent<UnityEngine.UI.ScrollRect>(); scroll.content=listRect; scroll.horizontal=false;
+        tablet.content=listRect;
+        var title=CreateText("WORKBENCH CATALOG",canvasGo.transform,new Vector2(0,230),new Vector2(850,60),32);
+        title.color=Color.cyan;
+    }
+
+    static GameObject CreateBox(string name,Vector3 pos,Vector3 scale,Color color)
+    {
+        var go=GameObject.CreatePrimitive(PrimitiveType.Cube); go.name=name; go.transform.position=pos; go.transform.localScale=scale;
+        var r=go.GetComponent<Renderer>(); r.material=new Material(Shader.Find("Standard")); r.material.color=color; return go;
+    }
+
+    static UnityEngine.UI.Text CreateText(string value,Transform parent,Vector2 pos,Vector2 size,int fontSize)
+    {
+        var go=new GameObject(value,typeof(RectTransform),typeof(UnityEngine.UI.Text)); go.transform.SetParent(parent,false);
+        var rt=go.GetComponent<RectTransform>(); rt.anchoredPosition=pos; rt.sizeDelta=size;
+        var text=go.GetComponent<UnityEngine.UI.Text>(); text.text=value; text.font=Resources.GetBuiltinResource<Font>("Arial.ttf"); text.fontSize=fontSize; return text;
+    }
+}
