@@ -30,10 +30,10 @@ These are source-level features. They are not yet confirmed working in the Godot
 - F: place the next furnishing while in home mode
 
 ### Automated validation
-The GitHub Actions workflow `.github/workflows/quest-godot-validation.yml` imports the project with Godot 4.3.3 and attempts a short headless main-scene run on changes to this folder. A green CI run is a useful source validation check, but it does not replace OpenXR testing on a physical headset.
+The GitHub Actions workflow `.github/workflows/quest-godot-validation.yml` imports the project with Godot 4.3.0 and attempts a short headless main-scene run on changes to this folder. A green CI run is a useful source validation check, but it does not replace OpenXR testing on a physical headset.
 
 ### Build a Quest APK locally
-1. Install Godot 4.3.3 and the matching Android export templates.
+1. Install Godot 4.3.0 and the matching Android export templates.
 2. Open this folder's `project.godot` in Godot.
 3. Configure the Android SDK and JDK in Editor Settings.
 4. Configure the Android export preset and verify the OpenXR Android plugin/runtime setup.
