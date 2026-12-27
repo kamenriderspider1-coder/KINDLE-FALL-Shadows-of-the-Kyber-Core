@@ -53,9 +53,15 @@ public static class ConfigureQuestOpenXR
             return;
         }
         general.InitManagerOnStart = true;
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.kindlefall.shadowskybercore");
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         EditorUtility.SetDirty(general);
         EditorUtility.SetDirty(general.Manager);
         EditorUtility.SetDirty(perTarget);
+        EditorUtility.SetDirty(PlayerSettings.GetObject());
         AssetDatabase.SaveAssets();
         Debug.Log("KINDLE FALL: Android OpenXR loader assigned and Initialize XR on Startup enabled. OpenXR feature profiles still require validation in Project Settings > XR Plug-in Management > OpenXR.");
         if (showDialog)
