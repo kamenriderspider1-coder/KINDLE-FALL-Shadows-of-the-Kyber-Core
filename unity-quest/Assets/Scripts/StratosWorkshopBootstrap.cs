@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>Minimal procedural workshop scene so the Unity project has a real boot scene.</summary>
 public sealed class StratosWorkshopBootstrap : MonoBehaviour
