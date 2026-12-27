@@ -6,6 +6,7 @@ using UnityEditor.XR.Management.Metadata;
 using UnityEngine;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features;
 
 /// <summary>Idempotent editor setup for Android OpenXR loader initialization.</summary>
 [InitializeOnLoad]
@@ -53,6 +54,28 @@ public static class ConfigureQuestOpenXR
             return;
         }
         general.InitManagerOnStart = true;
+        OpenXRSettings openXrSettings = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
+        if (openXrSettings != null)
+        {
+            foreach (OpenXRFeature feature in openXrSettings.GetFeatures())
+            {
+                string typeName = feature.GetType().Name;
+                bool requiredForQuest = typeName.Contains("MetaQuestFeature") ||
+                    typeName.Contains("OculusTouchControllerProfile") ||
+                    typeName.Contains("MetaQuestTouchPlusControllerProfile") ||
+                    typeName.Contains("MetaQuestTouchProControllerProfile") ||
+                    typeName.Contains("HandTracking") ||
+                    typeName.Contains("HandInteraction");
+                if (requiredForQuest)
+                {
+                    feature.enabled = true;
+                    EditorUtility.SetDirty(feature);
+                    Debug.Log("KINDLE FALL: Enabled OpenXR feature " + typeName);
+                }
+            }
+            EditorUtility.SetDirty(openXrSettings);
+        }
+        else Debug.LogWarning("KINDLE FALL: OpenXR Android feature settings are not available yet.");
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
@@ -62,7 +85,7 @@ public static class ConfigureQuestOpenXR
         EditorUtility.SetDirty(general.Manager);
         EditorUtility.SetDirty(perTarget);
         AssetDatabase.SaveAssets();
-        Debug.Log("KINDLE FALL: Android OpenXR loader assigned and Initialize XR on Startup enabled. OpenXR feature profiles still require validation in Project Settings > XR Plug-in Management > OpenXR.");
+        Debug.Log("KINDLE FALL: Android OpenXR loader assigned and Initialize XR on Startup enabled. Quest feature profiles were enabled when present; verify them in Project Settings > XR Plug-in Management > OpenXR and run Project Validation.");
         if (showDialog)
             EditorUtility.DisplayDialog("Quest OpenXR configured", "Android OpenXR loader is assigned. Now open Project Settings > XR Plug-in Management > OpenXR and enable Meta Quest Support, Hand Tracking Subsystem, Meta Hand Tracking Aim, Oculus Touch Controller Profile and Hand Interaction Profile. Then run XR Project Validation.", "OK");
     }
