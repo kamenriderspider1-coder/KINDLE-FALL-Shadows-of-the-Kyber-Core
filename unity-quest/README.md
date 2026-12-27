@@ -21,7 +21,9 @@ The runtime attempts model-name detection. If the Android runtime reports an unk
 **Important asset limitation:** this starter creates a generic 3D fabrication placeholder. It does not yet contain 1,000 individually modeled, textured, thumbnail-ready assets. Each catalog configuration needs a real prefab/model and thumbnail assignment. The current generic cube is a test stand-in, not final art.
 
 ### VR input foundation
-Packages include Unity OpenXR, XR Interaction Toolkit, XR Hands and Input System. Add an XR Origin, Action-based controller interactors, and XR Hand tracking components to the Unity scene, then bind the requested actions in the Input Actions asset. This branch does not yet contain a configured XR scene, final action map, Meta-specific hand gesture recognizers, or tested controller/hand auto-switch logic. Do not represent those as complete until tested on Quest.
+Packages include Unity OpenXR, XR Interaction Toolkit, XR Hands and Input System. The Stratos boot scene now creates a runtime tracked head camera, controller anchors/rays, left-stick locomotion, right-stick smooth turning, sprint, jump, controller grip pickup, trigger ray interactions, and XR Hands pinch-ray interaction. The Editor setup script assigns the Android OpenXR loader, enables XR initialization on startup, configures ARM64/IL2CPP and attempts to enable available Quest/Touch/hand OpenXR features by their feature type names.
+
+This is still a first compatibility layer, not a finished XRI interaction rig. Full XR UI input, robust controller/hand modality switching, two-hand manipulation, teleport mode, seated calibration, haptics and headset validation remain open work. The OpenXR feature configuration must be inspected in Unity Project Settings and validated against the installed package version.
 
 ### Build prerequisites
 - Unity 2022.3 LTS (or a compatible supported Unity editor).
@@ -32,7 +34,7 @@ Packages include Unity OpenXR, XR Interaction Toolkit, XR Hands and Input System
 - Build an Android APK, install on Quest 2, then profile each headset independently.
 
 ### Current status
-This is source scaffolding, **not yet an APK**. No Unity editor/build runner or physical Quest is available in this automation. The existing Godot APK pipeline is separate and its most recent run failed during export because Godot reported export-preset configuration errors. The Unity branch needs its own licensed Unity build environment before an APK can be produced.
+This is source scaffolding with an initial Quest OpenXR runtime/input layer, **not yet a verified APK**. No Unity editor/build runner or physical Quest is available in this automation. The existing Godot APK pipeline is separate and its most recent run failed during export because Godot reported export-preset configuration errors. The Unity branch needs its own licensed Unity build environment before an APK can be produced.
 
 ### Next implementation gates
 1. Import packages and compile all C# scripts in Unity.
