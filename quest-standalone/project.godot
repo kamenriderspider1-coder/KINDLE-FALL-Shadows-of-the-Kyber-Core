@@ -11,5 +11,5 @@ window/size/viewport_height=720
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.015, 0.025, 0.06, 1)
-[ XR ]
+[xr]
 openxr/enabled=true
