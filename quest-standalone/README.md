@@ -44,3 +44,7 @@ This repository contains source code, not an exported APK. A configured Android 
 8. Profile and scale visuals separately for Quest 2 and newer headsets.
 
 The project prioritizes peaceful exploration, building, discovery, and social play.
+
+
+## Visual direction and multiplayer
+See [VISUAL_AND_MULTIPLAYER_DESIGN.md](docs/VISUAL_AND_MULTIPLAYER_DESIGN.md) for the cinematic art direction, headset-specific visual budgets, offline-first networking architecture, private room design, and two-headset acceptance tests. Online multiplayer is designed but not yet implemented or tested.
