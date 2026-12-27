@@ -24,6 +24,7 @@ var planet_data := [
 ]
 
 func _ready() -> void:
+    _ensure_desktop_actions()
     _load_save()
     _build_world()
     _setup_xr()
@@ -258,3 +259,21 @@ func _load_save() -> void:
 
 func _exit_tree() -> void:
     _save_game()
+
+func _ensure_desktop_actions() -> void:
+    _add_key_action("move_forward", KEY_W)
+    _add_key_action("move_back", KEY_S)
+    _add_key_action("move_left", KEY_A)
+    _add_key_action("move_right", KEY_D)
+    _add_key_action("turn_left", KEY_LEFT)
+    _add_key_action("turn_right", KEY_RIGHT)
+    _add_key_action("interact", KEY_E)
+    _add_key_action("next_destination", KEY_N)
+    _add_key_action("home", KEY_H)
+
+func _add_key_action(action_name: String, keycode: Key) -> void:
+    if not InputMap.has_action(action_name):
+        InputMap.add_action(action_name)
+    var event := InputEventKey.new()
+    event.physical_keycode = keycode
+    InputMap.action_add_event(action_name, event)
