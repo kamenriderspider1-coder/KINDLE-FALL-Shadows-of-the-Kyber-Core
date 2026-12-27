@@ -42,7 +42,10 @@ jobs:
           include-templates: true
 
       - name: Install Godot Android Gradle build template
-        run: godot --headless --path quest-standalone --install-android-build-template
+        run: |
+          mkdir -p quest-standalone/android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip" -d quest-standalone/android/build
+          printf '4.3.stable\\n' > quest-standalone/android/.build_version
 
       - name: Create temporary debug signing key
         run: |
