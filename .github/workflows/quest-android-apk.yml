@@ -41,6 +41,9 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Install Godot Android Gradle build template
+        run: godot --headless --path quest-standalone --install-android-build-template
+
       - name: Create temporary debug signing key
         run: |
           mkdir -p "$HOME/.android"
