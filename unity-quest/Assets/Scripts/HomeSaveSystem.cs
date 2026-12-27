@@ -25,7 +25,7 @@ public sealed class HomeSaveSystem : MonoBehaviour
         var data=new HomeSaveData();
         if(homeRoot!=null) foreach(var part in homeRoot.GetComponentsInChildren<PlaceableBuildingPart>(true))
         {
-            data.parts.Add(new SavedHomePart { catalogItemId=part.catalogItemId,material=part.material,durability=part.durability,
+            data.parts.Add(new SavedHomePart { catalogItemId=part.catalogItemId,material=part.material,durability=part.indestructible ? -1f : part.durability,
                 indestructible=part.indestructible,position=part.transform.localPosition,rotationEuler=part.transform.localEulerAngles,dimensions=part.dimensions });
         }
         File.WriteAllText(SavePath,JsonUtility.ToJson(data,true));
@@ -43,7 +43,7 @@ public sealed class HomeSaveSystem : MonoBehaviour
             go.transform.localPosition=saved.position; go.transform.localEulerAngles=saved.rotationEuler; go.transform.localScale=saved.dimensions;
             var part=go.GetComponent<PlaceableBuildingPart>() ?? go.AddComponent<PlaceableBuildingPart>();
             part.catalogItemId=saved.catalogItemId; part.material=saved.material; part.durability=saved.durability;
-            part.indestructible=saved.indestructible; part.dimensions=saved.dimensions;
+            part.indestructible=saved.indestructible; part.durability=saved.indestructible ? float.PositiveInfinity : saved.durability; part.dimensions=saved.dimensions;
         }
     }
 }
