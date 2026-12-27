@@ -34,6 +34,13 @@ public static class ConfigureQuestOpenXR
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, perTarget, true);
         }
 
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
+            !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+        {
+            Debug.LogError("KINDLE FALL: Android Build Support is not installed. Add Android Build Support, SDK/NDK and OpenJDK in Unity Hub.");
+            return;
+        }
+
         XRGeneralSettings general = perTarget.SettingsForBuildTarget(BuildTargetGroup.Android);
         if (general == null)
         {
@@ -54,7 +61,7 @@ public static class ConfigureQuestOpenXR
             return;
         }
         general.InitManagerOnStart = true;
-        OpenXRSettings openXrSettings = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
+        OpenXRSettings openXrSettings = OpenXRSettings.ActiveBuildTargetInstance;
         if (openXrSettings != null)
         {
             foreach (OpenXRFeature feature in openXrSettings.GetFeatures())
