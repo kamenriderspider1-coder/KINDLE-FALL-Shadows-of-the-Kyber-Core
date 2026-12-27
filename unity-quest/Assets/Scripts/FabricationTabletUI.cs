@@ -34,13 +34,20 @@ public sealed class FabricationTabletUI : MonoBehaviour
             if(filter>=0 && (int)item.category!=filter) continue;
             var go=new GameObject(item.displayName,typeof(RectTransform),typeof(Button),typeof(Image));
             go.transform.SetParent(content,false);
+            var buttonRect=go.GetComponent<RectTransform>();
+            buttonRect.sizeDelta=new Vector2(800,56);
+            var collider=go.AddComponent<BoxCollider>();
+            collider.size=new Vector3(800,56,12);
             var label=new GameObject("Label",typeof(RectTransform),typeof(Text));
             label.transform.SetParent(go.transform,false);
             var text=label.GetComponent<Text>(); text.text=item.displayName; text.color=Color.white; text.font=Resources.GetBuiltinResource<Font>("Arial.ttf"); text.alignment=TextAnchor.MiddleCenter;
             var rt=label.GetComponent<RectTransform>(); rt.anchorMin=Vector2.zero; rt.anchorMax=Vector2.one; rt.offsetMin=Vector2.zero; rt.offsetMax=Vector2.zero;
             string capturedId=item.id;
-            go.GetComponent<Button>().onClick.AddListener(()=>Select(capturedId));
-            generatedButtons.Add(go.GetComponent<Button>());
+            var button=go.GetComponent<Button>();
+            button.onClick.AddListener(()=>Select(capturedId));
+            var worldInteractable=go.AddComponent<QuestWorldInteractable>();
+            worldInteractable.onInteract.AddListener(()=>button.onClick.Invoke());
+            generatedButtons.Add(button);
         }
     }
 
