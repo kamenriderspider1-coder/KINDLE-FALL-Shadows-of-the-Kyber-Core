@@ -33,7 +33,7 @@ public sealed class QuestXRRuntime : MonoBehaviour
 
     readonly List<XRHandSubsystem> handSubsystems = new List<XRHandSubsystem>();
     InputDevice head, left, right;
-    bool lastA, lastB, lastX, lastY, lastLeftGrip, lastRightGrip;
+    bool lastA, lastB, lastX, lastY, lastLeftGrip, lastRightGrip, lastLeftTrigger, lastRightTrigger;
     bool leftPinchWasDown, rightPinchWasDown;
     GameObject leftHeld, rightHeld;
     Vector2 leftAxis, rightAxis;
@@ -67,8 +67,8 @@ public sealed class QuestXRRuntime : MonoBehaviour
         ReadControllerInput();
         UpdateHandInput();
         MoveRig();
-        UpdateRay(leftController, leftRay);
-        UpdateRay(rightController, rightRay);
+        UpdateRay(leftController, leftRay, left, ref lastLeftTrigger);
+        UpdateRay(rightController, rightRay, right, ref lastRightTrigger);
         HandleControllerActions();
     }
 
@@ -201,7 +201,7 @@ public sealed class QuestXRRuntime : MonoBehaviour
         wasDown = pinching;
     }
 
-    void UpdateRay(Transform origin, LineRenderer line)
+    void UpdateRay(Transform origin, LineRenderer line, InputDevice device, ref bool lastTrigger)
     {
         if (line == null || origin == null) return;
         line.enabled = true;
@@ -210,13 +210,16 @@ public sealed class QuestXRRuntime : MonoBehaviour
         if (Physics.Raycast(origin.position, origin.forward, out RaycastHit hit, rayDistance))
         {
             end = hit.point;
-            if (ReadButton(origin == rightController ? right : left, CommonUsages.triggerButton))
+            bool trigger = ReadButton(device, CommonUsages.triggerButton);
+            if (trigger && !lastTrigger)
             {
                 var interactable = hit.collider.GetComponentInParent<QuestWorldInteractable>();
                 if (interactable != null) interactable.Interact();
             }
+            lastTrigger = trigger;
         }
         line.SetPosition(1, end);
+        if (!Physics.Raycast(origin.position, origin.forward, rayDistance, Physics.DefaultRaycastLayers)) lastTrigger = ReadButton(device, CommonUsages.triggerButton);
     }
 
     void CreateControllerAnchor(ref Transform anchor, string objectName, Color color)
