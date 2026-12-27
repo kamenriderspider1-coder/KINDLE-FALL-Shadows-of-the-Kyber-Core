@@ -1,0 +1,43 @@
+name: Quest Godot validation
+
+on:
+  push:
+    branches:
+      - quest-standalone-app
+    paths:
+      - "quest-standalone/**"
+      - ".github/workflows/quest-godot-validation.yml"
+  pull_request:
+    branches:
+      - quest-standalone-app
+    paths:
+      - "quest-standalone/**"
+      - ".github/workflows/quest-godot-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    name: Import and headless smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          godot-version: 4.3.3
+          use-dotnet: false
+          include-templates: false
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Import project and parse scripts
+        run: godot --headless --editor --path quest-standalone --quit
+
+      - name: Run main scene headlessly
+        run: godot --headless --path quest-standalone --quit-after 5
