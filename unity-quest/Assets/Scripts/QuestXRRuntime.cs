@@ -259,10 +259,3 @@ public sealed class QuestXRRuntime : MonoBehaviour
         if (objectName.StartsWith("Left")) leftRay = line; else rightRay = line;
     }
 }
-
-/// <summary>Attach to world-space buttons, terminals and physical interactables.</summary>
-public sealed class QuestWorldInteractable : MonoBehaviour
-{
-    public UnityEvent onInteract = new UnityEvent();
-    public void Interact() { onInteract.Invoke(); }
-}
