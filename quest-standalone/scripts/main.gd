@@ -40,9 +40,9 @@ var planet_data := [
 
 func _ready() -> void:
     _ensure_desktop_actions()
-    _create_character_preview()
     _load_save()
     _build_world()
+    _create_character_preview()
     _setup_xr()
     _restore_furniture()
     _show_message("KINDLE FALL\nShadows of the Kyber Core\n\nExplore • Discover • Build a home\n\nLeft stick: move   Right stick: turn\nA / trigger: interact   B: destination\nF: place home furnishing")
@@ -274,6 +274,11 @@ func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, tint: Color, rough:
 
 func _process(delta: float) -> void:
     _update_day_night(delta)
+    if character_preview_active and character_preview and camera:
+        var view_forward := -camera.global_transform.basis.z
+        view_forward.y = 0.0
+        view_forward = view_forward.normalized()
+        character_preview.global_position = camera.global_position + view_forward * 1.7 - Vector3(0, 1.55, 0)
     if not xr_origin:
         return
     var move := Vector2.ZERO
