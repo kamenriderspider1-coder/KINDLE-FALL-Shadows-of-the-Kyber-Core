@@ -38,10 +38,19 @@ public sealed class QuestXRRuntime : MonoBehaviour
     GameObject leftHeld, rightHeld;
     Vector2 leftAxis, rightAxis;
     bool sprint;
+    CharacterController characterController;
+    float verticalVelocity;
+    bool jumpRequested;
 
     void Awake()
     {
         if (rigRoot == null) rigRoot = transform;
+        characterController = rigRoot.GetComponent<CharacterController>();
+        if (characterController == null) characterController = rigRoot.gameObject.AddComponent<CharacterController>();
+        characterController.height = 1.8f;
+        characterController.radius = 0.25f;
+        characterController.center = new Vector3(0, 0.9f, 0);
+        characterController.stepOffset = 0.3f;
         if (headCamera == null)
         {
             var cameraObject = new GameObject("Quest Head Camera");
@@ -116,10 +125,18 @@ public sealed class QuestXRRuntime : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(headCamera.transform.forward, Vector3.up).normalized;
         Vector3 rightDir = Vector3.ProjectOnPlane(headCamera.transform.right, Vector3.up).normalized;
         float speed = moveSpeed * (sprint ? sprintMultiplier : 1f);
-        rigRoot.position += (forward * leftAxis.y + rightDir * leftAxis.x) * speed * Time.deltaTime;
+        Vector3 horizontal = (forward * leftAxis.y + rightDir * leftAxis.x) * speed;
+        if (characterController != null && characterController.enabled)
+        {
+            if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = -1f;
+            if (jumpRequested && characterController.isGrounded) verticalVelocity = 4.8f;
+            verticalVelocity += Physics.gravity.y * Time.deltaTime;
+            characterController.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
+        }
+        else rigRoot.position += horizontal * Time.deltaTime;
+        jumpRequested = false;
         rigRoot.Rotate(Vector3.up, rightAxis.x * turnDegreesPerSecond * Time.deltaTime, Space.World);
     }
-
     void HandleControllerActions()
     {
         bool a = ReadButton(right, CommonUsages.primaryButton);
@@ -130,7 +147,7 @@ public sealed class QuestXRRuntime : MonoBehaviour
         bool rg = ReadButton(right, CommonUsages.gripButton);
 
         if (a && !lastA) onConfirm.Invoke();
-        if (b && !lastB) onJump.Invoke();
+        if (b && !lastB) { jumpRequested = true; onJump.Invoke(); }
         if (x && !lastX) onCharacterMenu.Invoke();
         if (y && !lastY) onMapMenu.Invoke();
         if (lg && !lastLeftGrip) { TryGrab(leftController, ref leftHeld); onLeftGrab.Invoke(); }
