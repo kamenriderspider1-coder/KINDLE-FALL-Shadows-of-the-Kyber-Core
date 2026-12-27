@@ -1,0 +1,74 @@
+name: Build Quest Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - quest-standalone-app
+    paths:
+      - "quest-standalone/**"
+      - ".github/workflows/quest-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-quest-apk:
+    name: Export Quest 2 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Godot and Android export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Create temporary debug signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Export Quest APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/../.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p quest-standalone/build
+          godot --headless --path quest-standalone --export-debug "Quest Android" quest-standalone/build/KINDLE-FALL.apk
+
+      - name: Verify APK output
+        run: |
+          test -s quest-standalone/build/KINDLE-FALL.apk
+          ls -lh quest-standalone/build/KINDLE-FALL.apk
+          file quest-standalone/build/KINDLE-FALL.apk
+
+      - name: Upload installable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KINDLE-FALL-Quest-APK
+          path: quest-standalone/build/KINDLE-FALL.apk
+          if-no-files-found: error
+          retention-days: 14
