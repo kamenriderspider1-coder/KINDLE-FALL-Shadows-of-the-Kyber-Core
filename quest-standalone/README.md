@@ -31,7 +31,7 @@ WASD moves, arrow keys turn, E interacts/enters home, N cycles destinations.
 5. Configure an Android export preset with OpenXR enabled, export an APK, and test it on a Quest headset.
 
 ### Honest build status
-This repository contains source code, not an exported APK. A configured Android export toolchain, OpenXR validation, Quest 2 performance profiling, and physical headset testing are still required. This is a playable foundation prototype, not the complete planned game.
+This repository contains source code, not an exported APK. The latest source changes have not been parsed or run in Godot in this environment. A configured Android export toolchain, OpenXR validation, Quest 2 performance profiling, and physical headset testing are still required. This is an unverified foundation prototype, not a tested Quest build or the complete planned game.
 
 ### Planned milestones
 1. Stabilize OpenXR startup, controller bindings, comfort options, and Android export.
@@ -47,4 +47,4 @@ The project prioritizes peaceful exploration, building, discovery, and social pl
 
 
 ## Visual direction and multiplayer
-See [VISUAL_AND_MULTIPLAYER_DESIGN.md](docs/VISUAL_AND_MULTIPLAYER_DESIGN.md) for the cinematic art direction, headset-specific visual budgets, offline-first networking architecture, private room design, and two-headset acceptance tests. Online multiplayer is designed but not yet implemented or tested.
+See [BUILD_STATUS.md](docs/BUILD_STATUS.md) for the source/runtime validation split and [VISUAL_AND_MULTIPLAYER_DESIGN.md](docs/VISUAL_AND_MULTIPLAYER_DESIGN.md) for the cinematic art direction, headset-specific visual budgets, offline-first networking architecture, private room design, and two-headset acceptance tests. Online multiplayer is designed but not yet implemented or tested.
