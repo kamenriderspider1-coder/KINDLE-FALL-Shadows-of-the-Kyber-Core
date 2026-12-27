@@ -53,6 +53,7 @@ public sealed class DeviceGraphicsProfiles : MonoBehaviour
         QualitySettings.softParticles = headset != Headset.Quest2;
         QualitySettings.antiAliasing = p.msaa;
         QualitySettings.maxQueuedFrames = 2;
+        XRSettings.eyeTextureResolutionScale = p.renderScale;
         ScalableBufferManager.ResizeBuffers(p.renderScale, p.renderScale);
         Debug.Log($"KINDLE FALL graphics profile: {headset}, {p.targetFps} FPS target, render scale {p.renderScale}. Unknown devices use Quest 2 safe fallback.");
     }
