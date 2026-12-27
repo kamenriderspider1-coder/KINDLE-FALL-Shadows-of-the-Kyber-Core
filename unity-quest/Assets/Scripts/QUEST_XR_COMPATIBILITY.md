@@ -5,7 +5,7 @@
 - Left stick locomotion, right stick smooth turning, left-stick-click sprint.
 - Right A confirms, right B invokes jump, left X opens character menu, left Y opens map.
 - Controller grip attempts a physics pickup and releases on grip-up.
-- Trigger/controller ray and hand pinch ray can invoke QuestWorldInteractable components.
+- Right A and trigger/controller rays, plus hand pinch rays, can invoke QuestWorldInteractable components. Fabrication catalog entries now have collider-backed interactables so the tablet list can be selected in VR.
 - XR Hands subsystem is queried for thumb-tip/index-tip pinch input.
 - Four independent graphics profiles remain in DeviceGraphicsProfiles.
 
