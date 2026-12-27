@@ -16,6 +16,7 @@ var world_root: Node3D
 var hud: Label3D
 var sun: DirectionalLight3D
 var world_environment: Environment
+var stratos_sky_material: ProceduralSkyMaterial
 var current_destination := "Stratos"
 var home_mode := false
 var discoveries: Array[String] = []
@@ -73,12 +74,12 @@ func _build_world() -> void:
     world_environment = Environment.new()
     world_environment.background_mode = Environment.BG_SKY
     var sky := Sky.new()
-    var sky_material := ProceduralSkyMaterial.new()
-    sky_material.sky_top_color = Color(0.025,0.07,0.18)
-    sky_material.sky_horizon_color = Color(0.22,0.35,0.48)
-    sky_material.ground_bottom_color = Color(0.025,0.035,0.05)
-    sky_material.ground_horizon_color = Color(0.12,0.17,0.22)
-    sky.sky_material = sky_material
+    stratos_sky_material = ProceduralSkyMaterial.new()
+    stratos_sky_material.sky_top_color = Color(0.025,0.07,0.18)
+    stratos_sky_material.sky_horizon_color = Color(0.22,0.35,0.48)
+    stratos_sky_material.ground_bottom_color = Color(0.025,0.035,0.05)
+    stratos_sky_material.ground_horizon_color = Color(0.12,0.17,0.22)
+    sky.sky_material = stratos_sky_material
     world_environment.sky = sky
     world_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     world_environment.ambient_light_color = Color(0.55,0.64,0.78)
@@ -311,6 +312,9 @@ func _update_day_night(delta: float) -> void:
         world_environment.ambient_light_energy = lerpf(0.16,0.72,daylight)
         world_environment.ambient_light_color = Color(0.10,0.16,0.28).lerp(Color(0.58,0.66,0.78), daylight)
         world_environment.fog_light_color = Color(0.08,0.12,0.22).lerp(Color(0.42,0.52,0.58), daylight)
+    if stratos_sky_material:
+        stratos_sky_material.sky_top_color = Color(0.006,0.012,0.04).lerp(Color(0.025,0.07,0.18), daylight)
+        stratos_sky_material.sky_horizon_color = Color(0.035,0.045,0.09).lerp(Color(0.22,0.35,0.48), daylight)
     var phase := "NIGHT" if daylight < 0.18 else ("DAWN / DUSK" if daylight < 0.48 else "DAY")
     if phase != _day_phase_label:
         _day_phase_label = phase
@@ -337,7 +341,7 @@ func _place_next_furniture() -> void:
     var kind: String = FURNITURE_CATALOG[furniture_cursor % FURNITURE_CATALOG.size()]
     var slot := placed_furniture.size()
     var x := -1.5 + float(slot % 4) * 1.0
-    var z := -8.2 - float(int(slot / 4)) * 0.85
+    var z := -1.25 + float(int(slot / 4)) * 0.72
     var record := {"kind":kind,"x":x,"y":0.0,"z":z}
     placed_furniture.append(record)
     _create_furniture_item(kind, Vector3(x,0,z))
