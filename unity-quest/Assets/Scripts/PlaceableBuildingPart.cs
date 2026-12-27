@@ -20,7 +20,7 @@ public sealed class PlaceableBuildingPart : MonoBehaviour
 
     public bool TryInstall(Vector3 position, Quaternion rotation, LayerMask obstructionMask)
     {
-        var half=Vector3.Scale(dimensions, transform.lossyScale)*0.48f;
+        var half=transform.lossyScale*0.48f;
         Collider[] hits=Physics.OverlapBox(position, half, rotation, obstructionMask, QueryTriggerInteraction.Ignore);
         foreach(var hit in hits) if(hit.transform!=transform && !hit.isTrigger) return false;
         transform.SetPositionAndRotation(position,rotation);
