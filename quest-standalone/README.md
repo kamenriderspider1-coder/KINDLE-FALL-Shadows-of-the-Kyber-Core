@@ -32,6 +32,12 @@ These are source-level features. They are not yet confirmed working in the Godot
 ### Automated validation
 The GitHub Actions workflow `.github/workflows/quest-godot-validation.yml` imports the project with Godot 4.3.0 and attempts a short headless main-scene run on changes to this folder. A green CI run is a useful source validation check, but it does not replace OpenXR testing on a physical headset.
 
+### Automated Quest APK export
+
+The `.github/workflows/quest-android-apk.yml` workflow builds a debug-signed ARM64 Android APK using Godot 4.3.0, Android SDK 34, and the Quest Android export preset. Run it from GitHub Actions with **Build Quest Android APK → Run workflow**, or push a change under `quest-standalone/`. When the job succeeds, open the workflow run's **Artifacts** section and download `KINDLE-FALL-Quest-APK`.
+
+The APK is a development build signed with a temporary debug key. It is intended for sideloading/testing, not store release. OpenXR startup and controller tracking still require testing on a physical Quest headset. The project currently uses the Godot Mobile renderer for the Android XR target.
+
 ### Build a Quest APK locally
 1. Install Godot 4.3.0 and the matching Android export templates.
 2. Open this folder's `project.godot` in Godot.
