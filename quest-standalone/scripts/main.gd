@@ -14,6 +14,10 @@ var left_hand: XRController3D
 var right_hand: XRController3D
 var world_root: Node3D
 var hud: Label3D
+var character_preview: Node3D
+var character_preview_active := false
+var waiting_for_character_key := false
+var character_view_key: Key = KEY_C
 var sun: DirectionalLight3D
 var world_environment: Environment
 var stratos_sky_material: ProceduralSkyMaterial
@@ -36,6 +40,7 @@ var planet_data := [
 
 func _ready() -> void:
     _ensure_desktop_actions()
+    _create_character_preview()
     _load_save()
     _build_world()
     _setup_xr()
@@ -279,6 +284,10 @@ func _process(delta: float) -> void:
         turn = right_hand.get_vector2("primary").x
         var interact_pressed := right_hand.is_button_pressed("trigger") or right_hand.is_button_pressed("ax_button")
         var destination_pressed := right_hand.is_button_pressed("by_button")
+        var inspect_held := right_hand.is_button_pressed("grip")
+        _set_character_preview(inspect_held)
+        if character_preview_active:
+            character_preview.rotate_y(-turn * TURN_SPEED * delta)
         if interact_pressed and not _interact_was_pressed:
             _interact()
         if destination_pressed and not _destination_was_pressed:
@@ -296,6 +305,12 @@ func _process(delta: float) -> void:
             _toggle_home()
         if Input.is_action_just_pressed("place_furniture"):
             _place_next_furniture()
+        if Input.is_action_just_pressed("remap_character_view"):
+            waiting_for_character_key = true
+            _show_message("REMAP CHARACTER VIEW\nPress any keyboard key to assign it.\nHold the new key to inspect your character.")
+        _set_character_preview(Input.is_action_pressed("character_view"))
+        if character_preview_active:
+            character_preview.rotate_y(-turn * TURN_SPEED * delta)
     var forward := -xr_origin.global_transform.basis.z
     var right := xr_origin.global_transform.basis.x
     var travel := right*move.x - forward*move.y
@@ -304,6 +319,53 @@ func _process(delta: float) -> void:
         travel = travel.normalized()
     xr_origin.global_position += travel * WALK_SPEED * delta
     xr_origin.rotate_y(turn * TURN_SPEED * delta)
+
+func _create_character_preview() -> void:
+    # Lightweight inspection avatar. Hold the assigned button to show it.
+    character_preview = Node3D.new()
+    character_preview.name = "CharacterInspectionAvatar"
+    character_preview.visible = false
+    world_root.add_child(character_preview)
+    _box(character_preview, Vector3(0,1.05,0), Vector3(0.62,0.82,0.34), Color(0.16,0.22,0.30), 0.55)
+    _box(character_preview, Vector3(0,1.57,0), Vector3(0.44,0.42,0.40), Color(0.30,0.34,0.38), 0.42)
+    _box(character_preview, Vector3(-0.43,1.08,0), Vector3(0.18,0.76,0.20), Color(0.24,0.29,0.34), 0.62)
+    _box(character_preview, Vector3(0.43,1.08,0), Vector3(0.18,0.76,0.20), Color(0.24,0.29,0.34), 0.62)
+    _box(character_preview, Vector3(-0.17,0.40,0), Vector3(0.22,0.72,0.25), Color(0.12,0.16,0.22), 0.68)
+    _box(character_preview, Vector3(0.17,0.40,0), Vector3(0.22,0.72,0.25), Color(0.12,0.16,0.22), 0.68)
+    var visor := MeshInstance3D.new()
+    var visor_mesh := BoxMesh.new()
+    visor_mesh.size = Vector3(0.34,0.10,0.035)
+    visor.mesh = visor_mesh
+    visor.position = Vector3(0,1.62,0.215)
+    var visor_material := StandardMaterial3D.new()
+    visor_material.albedo_color = Color(0.04,0.55,0.78)
+    visor_material.emission_enabled = true
+    visor_material.emission = Color(0.02,0.24,0.42)
+    visor.material_override = visor_material
+    character_preview.add_child(visor)
+
+func _set_character_preview(held: bool) -> void:
+    if not character_preview:
+        return
+    if held and not character_preview_active:
+        character_preview_active = true
+        character_preview.visible = true
+        _show_message("CHARACTER INSPECTION\nHold your assigned button to inspect.\nUse the right stick to rotate and view every side.")
+    elif not held and character_preview_active:
+        character_preview_active = false
+        character_preview.visible = false
+        _show_message("STRATOS  •  EXPLORATION OUTPOST")
+
+func _input(event: InputEvent) -> void:
+    if waiting_for_character_key and event is InputEventKey and event.pressed and not event.echo:
+        var key_event := InputEventKey.new()
+        key_event.physical_keycode = event.physical_keycode
+        InputMap.action_erase_events("character_view")
+        InputMap.action_add_event("character_view", key_event)
+        character_view_key = event.physical_keycode
+        waiting_for_character_key = false
+        _show_message("CHARACTER VIEW BUTTON SET\nHold %s to inspect your character." % OS.get_keycode_string(character_view_key))
+        get_viewport().set_input_as_handled()
 
 func _update_day_night(delta: float) -> void:
     day_clock = fposmod(day_clock + delta / DAY_LENGTH_SECONDS, 1.0)
@@ -453,6 +515,8 @@ func _ensure_desktop_actions() -> void:
     _add_key_action("next_destination", KEY_N)
     _add_key_action("home", KEY_H)
     _add_key_action("place_furniture", KEY_F)
+    _add_key_action("character_view", KEY_C)
+    _add_key_action("remap_character_view", KEY_K)
 
 func _add_key_action(action_name: String, keycode: Key) -> void:
     if not InputMap.has_action(action_name):
