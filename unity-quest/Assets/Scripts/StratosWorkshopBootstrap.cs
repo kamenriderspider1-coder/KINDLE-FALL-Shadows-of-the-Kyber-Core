@@ -9,6 +9,11 @@ public sealed class StratosWorkshopBootstrap : MonoBehaviour
         if (FindObjectOfType<DeviceGraphicsProfiles>() == null)
             new GameObject("Headset Graphics Profiles").AddComponent<DeviceGraphicsProfiles>();
 
+        // Native XR camera/controller runtime. The Android OpenXR loader is
+        // assigned by the Editor setup script in Assets/Editor.
+        if (FindObjectOfType<QuestXRRuntime>() == null)
+            new GameObject("Quest XR Runtime").AddComponent<QuestXRRuntime>();
+
         RenderSettings.ambientLight = new Color(0.28f,0.34f,0.42f);
         RenderSettings.ambientIntensity = 0.8f;
         CreateBox("Workshop Floor",new Vector3(0,-0.12f,0),new Vector3(12,0.2f,12),new Color(0.12f,0.16f,0.2f));
