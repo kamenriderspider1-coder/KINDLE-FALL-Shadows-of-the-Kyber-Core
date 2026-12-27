@@ -1,9 +1,11 @@
 extends Node3D
-## Peaceful VR exploration foundation: Stratos, home, destinations, local saves.
+## Offline-first peaceful VR exploration foundation for Kindle Fall.
 
 const SAVE_PATH := "user://kindle_fall_save.json"
 const WALK_SPEED := 2.2
 const TURN_SPEED := 1.7
+const DAY_LENGTH_SECONDS := 720.0
+const FURNITURE_CATALOG := ["Field Cot", "Utility Table", "Workshop Console", "Storage Locker", "Seat", "Floor Lamp"]
 
 var xr_interface: XRInterface
 var xr_origin: XROrigin3D
@@ -12,11 +14,17 @@ var left_hand: XRController3D
 var right_hand: XRController3D
 var world_root: Node3D
 var hud: Label3D
+var sun: DirectionalLight3D
+var world_environment: Environment
 var current_destination := "Stratos"
 var home_mode := false
 var discoveries: Array[String] = []
+var placed_furniture: Array[Dictionary] = []
+var furniture_cursor := 0
+var day_clock := 0.32
 var _interact_was_pressed := false
 var _destination_was_pressed := false
+var _day_phase_label := ""
 var planet_data := [
     {"name":"Stratos","kind":"Temperate homeworld","color":Color(0.18,0.48,0.32)},
     {"name":"Veyra","kind":"Crystal highlands","color":Color(0.30,0.62,0.82)},
@@ -30,7 +38,8 @@ func _ready() -> void:
     _load_save()
     _build_world()
     _setup_xr()
-    _show_message("KINDLE FALL\nShadows of the Kyber Core\n\nExplore • Discover • Build a home\n\nLeft stick: move   Right stick: turn\nA / trigger: interact   B: destination")
+    _restore_furniture()
+    _show_message("KINDLE FALL\nShadows of the Kyber Core\n\nExplore • Discover • Build a home\n\nLeft stick: move   Right stick: turn\nA / trigger: interact   B: destination\nF: place home furnishing")
     _mark_discovered("Stratos")
 
 func _setup_xr() -> void:
@@ -60,9 +69,9 @@ func _build_world() -> void:
     world_root = Node3D.new()
     world_root.name = "World"
     add_child(world_root)
-    var env := WorldEnvironment.new()
-    var environment := Environment.new()
-    environment.background_mode = Environment.BG_SKY
+    var env_node := WorldEnvironment.new()
+    world_environment = Environment.new()
+    world_environment.background_mode = Environment.BG_SKY
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
     sky_material.sky_top_color = Color(0.025,0.07,0.18)
@@ -70,19 +79,26 @@ func _build_world() -> void:
     sky_material.ground_bottom_color = Color(0.025,0.035,0.05)
     sky_material.ground_horizon_color = Color(0.12,0.17,0.22)
     sky.sky_material = sky_material
-    environment.sky = sky
-    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.55,0.64,0.78)
-    environment.ambient_light_energy = 0.65
-    env.environment = environment
-    world_root.add_child(env)
-    var sun := DirectionalLight3D.new()
+    world_environment.sky = sky
+    world_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    world_environment.ambient_light_color = Color(0.55,0.64,0.78)
+    world_environment.ambient_light_energy = 0.65
+    world_environment.fog_enabled = true
+    world_environment.fog_light_color = Color(0.42,0.52,0.58)
+    world_environment.fog_density = 0.0018
+    env_node.environment = world_environment
+    world_root.add_child(env_node)
+    sun = DirectionalLight3D.new()
+    sun.name = "StratosSun"
     sun.rotation_degrees = Vector3(-48, -28, 0)
     sun.light_energy = 1.25
+    sun.shadow_enabled = true
     world_root.add_child(sun)
     _add_ground()
     _add_home()
     _add_landmarks()
+    _add_landing_zone()
+    _add_friendly_droid()
     _add_planet_holograms()
     hud = Label3D.new()
     hud.name = "WorldGuide"
@@ -92,6 +108,7 @@ func _build_world() -> void:
     hud.position = Vector3(0, 2.5, -4)
     hud.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     world_root.add_child(hud)
+    _update_day_night(0.0)
 
 func _add_ground() -> void:
     var ground := MeshInstance3D.new()
@@ -110,14 +127,14 @@ func _add_home() -> void:
     home.name = "PersonalHome"
     home.position = Vector3(0,0,-7)
     world_root.add_child(home)
-    _box(home, Vector3(0,1.25,0), Vector3(5,2.5,4), Color(0.34,0.39,0.43), 0.7)
-    _box(home, Vector3(0,2.58,0), Vector3(5.3,0.16,4.3), Color(0.12,0.19,0.25), 0.6)
-    _box(home, Vector3(0,0.45,2.04), Vector3(1.2,1.1,0.12), Color(0.18,0.58,0.72), 0.25)
-    _box(home, Vector3(-1.55,0.42,-1.0), Vector3(1.0,0.12,0.7), Color(0.42,0.27,0.16), 0.9)
+    _box(home, Vector3(0,1.25,0), Vector3(5,2.5,4), Color(0.27,0.33,0.36), 0.82)
+    _box(home, Vector3(0,2.58,0), Vector3(5.3,0.16,4.3), Color(0.08,0.14,0.19), 0.62)
+    _box(home, Vector3(0,0.45,2.04), Vector3(1.2,1.1,0.12), Color(0.12,0.48,0.58), 0.24)
+    _box(home, Vector3(-1.55,0.42,-1.0), Vector3(1.0,0.12,0.7), Color(0.35,0.24,0.16), 0.9)
     _box(home, Vector3(-1.55,0.82,-1.0), Vector3(0.12,0.7,0.12), Color(0.3,0.34,0.38), 0.7)
-    _box(home, Vector3(1.5,0.38,-1.0), Vector3(0.75,0.75,0.75), Color(0.24,0.35,0.4), 0.8)
+    _box(home, Vector3(1.5,0.38,-1.0), Vector3(0.75,0.75,0.75), Color(0.18,0.28,0.32), 0.8)
     var sign := Label3D.new()
-    sign.text = "YOUR HOME"
+    sign.text = "YOUR STRATOS HOME"
     sign.font_size = 40
     sign.position = Vector3(0,2.0,2.13)
     sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -136,9 +153,77 @@ func _add_landmarks() -> void:
         rock.position = p + Vector3(0,mesh.height/2.0,0)
         rock.rotation.z = randf_range(-0.18,0.18)
         var material := StandardMaterial3D.new()
-        material.albedo_color = Color(0.27,0.34,0.32)
+        material.albedo_color = Color(0.20,0.27,0.27)
+        material.roughness = 0.96
         rock.material_override = material
         world_root.add_child(rock)
+    for i in range(5):
+        var tower := MeshInstance3D.new()
+        var tower_mesh := CylinderMesh.new()
+        tower_mesh.top_radius = 0.24
+        tower_mesh.bottom_radius = 0.42
+        tower_mesh.height = 2.8 + float(i % 3) * 0.7
+        tower.mesh = tower_mesh
+        tower.position = Vector3(-18.0 + i * 8.5, tower_mesh.height / 2.0, -28.0)
+        var tower_mat := StandardMaterial3D.new()
+        tower_mat.albedo_color = Color(0.18,0.22,0.24)
+        tower_mat.roughness = 0.72
+        tower.material_override = tower_mat
+        world_root.add_child(tower)
+
+func _add_landing_zone() -> void:
+    var pad := MeshInstance3D.new()
+    var pad_mesh := CylinderMesh.new()
+    pad_mesh.top_radius = 4.2
+    pad_mesh.bottom_radius = 4.2
+    pad_mesh.height = 0.18
+    pad.mesh = pad_mesh
+    pad.position = Vector3(0,0.02,12)
+    var pad_mat := StandardMaterial3D.new()
+    pad_mat.albedo_color = Color(0.10,0.13,0.16)
+    pad_mat.metallic = 0.48
+    pad_mat.roughness = 0.58
+    pad.material_override = pad_mat
+    world_root.add_child(pad)
+    for i in range(4):
+        var beacon := OmniLight3D.new()
+        beacon.position = Vector3(cos(TAU * i / 4.0) * 3.5, 0.45, 12 + sin(TAU * i / 4.0) * 3.5)
+        beacon.light_color = Color(0.12,0.72,0.92)
+        beacon.light_energy = 0.55
+        beacon.omni_range = 3.0
+        world_root.add_child(beacon)
+
+func _add_friendly_droid() -> void:
+    var droid := Node3D.new()
+    droid.name = "OutpostHelperDroid"
+    droid.position = Vector3(3.2,0,-3.2)
+    world_root.add_child(droid)
+    _box(droid, Vector3(0,0.72,0), Vector3(0.72,0.95,0.58), Color(0.43,0.48,0.49), 0.38)
+    _box(droid, Vector3(0,1.36,0.04), Vector3(0.56,0.43,0.5), Color(0.22,0.28,0.31), 0.32)
+    var eye := MeshInstance3D.new()
+    var eye_mesh := SphereMesh.new()
+    eye_mesh.radius = 0.11
+    eye_mesh.height = 0.22
+    eye.mesh = eye_mesh
+    eye.position = Vector3(0,1.38,0.31)
+    var eye_mat := StandardMaterial3D.new()
+    eye_mat.albedo_color = Color(0.15,0.85,1.0)
+    eye_mat.emission_enabled = true
+    eye_mat.emission = Color(0.08,0.65,1.0)
+    eye.material_override = eye_mat
+    droid.add_child(eye)
+    var eye_light := OmniLight3D.new()
+    eye_light.position = Vector3(0,1.38,0.38)
+    eye_light.light_color = Color(0.08,0.58,1.0)
+    eye_light.light_energy = 0.45
+    eye_light.omni_range = 2.2
+    droid.add_child(eye_light)
+    var label := Label3D.new()
+    label.text = "OUTPOST HELPER"
+    label.font_size = 24
+    label.position = Vector3(0,1.85,0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    droid.add_child(label)
 
 func _add_planet_holograms() -> void:
     for i in range(planet_data.size()):
@@ -152,6 +237,7 @@ func _add_planet_holograms() -> void:
         material.albedo_color = data.color
         material.emission_enabled = true
         material.emission = data.color * 0.28
+        material.roughness = 0.22
         body.material_override = material
         body.position = Vector3(-4.5 + i*2.25, 2.1, -3.5)
         body.name = "Destination_" + data.name
@@ -176,6 +262,7 @@ func _box(parent: Node3D, pos: Vector3, dimensions: Vector3, tint: Color, rough:
     parent.add_child(item)
 
 func _process(delta: float) -> void:
+    _update_day_night(delta)
     if not xr_origin:
         return
     var move := Vector2.ZERO
@@ -201,6 +288,8 @@ func _process(delta: float) -> void:
             _cycle_destination()
         if Input.is_action_just_pressed("home"):
             _toggle_home()
+        if Input.is_action_just_pressed("place_furniture"):
+            _place_next_furniture()
     var forward := -xr_origin.global_transform.basis.z
     var right := xr_origin.global_transform.basis.x
     var travel := right*move.x - forward*move.y
@@ -210,9 +299,27 @@ func _process(delta: float) -> void:
     xr_origin.global_position += travel * WALK_SPEED * delta
     xr_origin.rotate_y(turn * TURN_SPEED * delta)
 
+func _update_day_night(delta: float) -> void:
+    day_clock = fposmod(day_clock + delta / DAY_LENGTH_SECONDS, 1.0)
+    var angle := day_clock * TAU
+    var daylight := clampf(sin(angle) * 0.5 + 0.5, 0.035, 1.0)
+    if sun:
+        sun.rotation_degrees = Vector3(-90.0 + day_clock * 360.0, -28.0, 0.0)
+        sun.light_energy = lerpf(0.08, 1.35, daylight)
+        sun.light_color = Color(1.0,0.72,0.48).lerp(Color(1.0,0.96,0.86), daylight)
+    if world_environment:
+        world_environment.ambient_light_energy = lerpf(0.16,0.72,daylight)
+        world_environment.ambient_light_color = Color(0.10,0.16,0.28).lerp(Color(0.58,0.66,0.78), daylight)
+        world_environment.fog_light_color = Color(0.08,0.12,0.22).lerp(Color(0.42,0.52,0.58), daylight)
+    var phase := "NIGHT" if daylight < 0.18 else ("DAWN / DUSK" if daylight < 0.48 else "DAY")
+    if phase != _day_phase_label:
+        _day_phase_label = phase
+        if hud and not home_mode:
+            hud.text = "STRATOS  •  %s  •  OUTPOST" % phase
+
 func _interact() -> void:
     if home_mode:
-        _show_message("HOME BUILDER\nYour personal space is ready. Furniture placement and room editing are planned next.")
+        _place_next_furniture()
     else:
         _toggle_home()
 
@@ -220,9 +327,66 @@ func _toggle_home() -> void:
     home_mode = not home_mode
     if home_mode:
         xr_origin.global_position = Vector3(0,0,-4.5)
-        _show_message("PERSONAL HOME\nWelcome to your home on Stratos. Home customization prototype.")
+        _show_message("PERSONAL HOME\nA / trigger places the next furnishing.\nDesktop: F places furniture.\nYour placements save locally.")
     else:
         _show_message("STRATOS\nExplore the outpost and discover new locations.")
+
+func _place_next_furniture() -> void:
+    if not home_mode:
+        return
+    var kind: String = FURNITURE_CATALOG[furniture_cursor % FURNITURE_CATALOG.size()]
+    var slot := placed_furniture.size()
+    var x := -1.5 + float(slot % 4) * 1.0
+    var z := -8.2 - float(int(slot / 4)) * 0.85
+    var record := {"kind":kind,"x":x,"y":0.0,"z":z}
+    placed_furniture.append(record)
+    _create_furniture_item(kind, Vector3(x,0,z))
+    furniture_cursor += 1
+    _save_game()
+    _show_message("HOME WORKSHOP\nPlaced: %s\nTotal furnishings: %d" % [kind, placed_furniture.size()])
+
+func _create_furniture_item(kind: String, position: Vector3) -> void:
+    var home := world_root.get_node_or_null("PersonalHome")
+    if not home:
+        return
+    var item := Node3D.new()
+    item.name = "Furniture_" + str(placed_furniture.size())
+    item.position = position
+    home.add_child(item)
+    match kind:
+        "Field Cot":
+            _box(item, Vector3(0,0.28,0), Vector3(1.55,0.25,0.72), Color(0.20,0.27,0.31), 0.9)
+            _box(item, Vector3(0,0.43,-0.23), Vector3(1.5,0.12,0.12), Color(0.46,0.48,0.43), 0.95)
+        "Utility Table":
+            _box(item, Vector3(0,0.65,0), Vector3(1.25,0.12,0.78), Color(0.25,0.31,0.33), 0.48)
+            for x in [-0.5,0.5]:
+                for z in [-0.28,0.28]:
+                    _box(item, Vector3(x,0.32,z), Vector3(0.09,0.62,0.09), Color(0.18,0.22,0.24), 0.4)
+        "Workshop Console":
+            _box(item, Vector3(0,0.48,0), Vector3(1.1,0.9,0.62), Color(0.16,0.22,0.26), 0.42)
+            _box(item, Vector3(0,1.02,-0.12), Vector3(0.92,0.42,0.06), Color(0.06,0.42,0.56), 0.22)
+        "Storage Locker":
+            _box(item, Vector3(0,0.72,0), Vector3(0.82,1.42,0.72), Color(0.31,0.35,0.36), 0.52)
+            _box(item, Vector3(0.25,0.72,0.38), Vector3(0.08,0.12,0.035), Color(0.12,0.72,0.82), 0.25)
+        "Seat":
+            _box(item, Vector3(0,0.48,0), Vector3(0.72,0.16,0.68), Color(0.30,0.23,0.17), 0.92)
+            _box(item, Vector3(0,0.88,-0.25), Vector3(0.72,0.72,0.14), Color(0.27,0.21,0.17), 0.9)
+        "Floor Lamp":
+            _box(item, Vector3(0,0.9,0), Vector3(0.09,1.8,0.09), Color(0.24,0.28,0.29), 0.42)
+            var glow := OmniLight3D.new()
+            glow.position = Vector3(0,1.78,0)
+            glow.light_color = Color(0.55,0.78,1.0)
+            glow.light_energy = 0.65
+            glow.omni_range = 4.0
+            item.add_child(glow)
+
+func _restore_furniture() -> void:
+    for record in placed_furniture:
+        if record is Dictionary:
+            var kind := str(record.get("kind","Seat"))
+            var pos := Vector3(float(record.get("x",0.0)),float(record.get("y",0.0)),float(record.get("z",0.0)))
+            _create_furniture_item(kind,pos)
+    furniture_cursor = placed_furniture.size()
 
 func _cycle_destination() -> void:
     var index := 0
@@ -233,7 +397,7 @@ func _cycle_destination() -> void:
     index = (index + 1) % planet_data.size()
     current_destination = planet_data[index].name
     _mark_discovered(current_destination)
-    _show_message("NAVIGATION DESTINATION\n%s\n%s\n\nDestination selected." % [current_destination, planet_data[index].kind])
+    _show_message("NAVIGATION DESTINATION\n%s\n%s\n\nDestination selected. Planet landing and flight systems are a later milestone." % [current_destination, planet_data[index].kind])
 
 func _mark_discovered(place: String) -> void:
     if not discoveries.has(place):
@@ -245,7 +409,7 @@ func _show_message(message: String) -> void:
         hud.text = message
 
 func _save_game() -> void:
-    var data := {"destination":current_destination,"discoveries":discoveries,"home_mode":home_mode}
+    var data := {"destination":current_destination,"discoveries":discoveries,"home_mode":home_mode,"furniture":placed_furniture}
     var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
     if file:
         file.store_string(JSON.stringify(data))
@@ -262,6 +426,9 @@ func _load_save() -> void:
     if parsed is Dictionary:
         current_destination = str(parsed.get("destination","Stratos"))
         discoveries.assign(parsed.get("discoveries",[]))
+        var saved_items = parsed.get("furniture",[])
+        if saved_items is Array:
+            placed_furniture.assign(saved_items)
 
 func _exit_tree() -> void:
     _save_game()
@@ -276,6 +443,7 @@ func _ensure_desktop_actions() -> void:
     _add_key_action("interact", KEY_E)
     _add_key_action("next_destination", KEY_N)
     _add_key_action("home", KEY_H)
+    _add_key_action("place_furniture", KEY_F)
 
 func _add_key_action(action_name: String, keycode: Key) -> void:
     if not InputMap.has_action(action_name):
