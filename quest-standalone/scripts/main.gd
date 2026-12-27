@@ -15,6 +15,8 @@ var hud: Label3D
 var current_destination := "Stratos"
 var home_mode := false
 var discoveries: Array[String] = []
+var _interact_was_pressed := false
+var _destination_was_pressed := false
 var planet_data := [
     {"name":"Stratos","kind":"Temperate homeworld","color":Color(0.18,0.48,0.32)},
     {"name":"Veyra","kind":"Crystal highlands","color":Color(0.30,0.62,0.82)},
@@ -182,10 +184,14 @@ func _process(delta: float) -> void:
         move = left_hand.get_vector2("primary")
     if right_hand and right_hand.get_is_active():
         turn = right_hand.get_vector2("primary").x
-        if right_hand.is_button_pressed("trigger") or right_hand.is_button_pressed("ax_button"):
+        var interact_pressed := right_hand.is_button_pressed("trigger") or right_hand.is_button_pressed("ax_button")
+        var destination_pressed := right_hand.is_button_pressed("by_button")
+        if interact_pressed and not _interact_was_pressed:
             _interact()
-        if right_hand.is_button_pressed("by_button"):
+        if destination_pressed and not _destination_was_pressed:
             _cycle_destination()
+        _interact_was_pressed = interact_pressed
+        _destination_was_pressed = destination_pressed
     if not get_viewport().use_xr:
         move = Input.get_vector("move_left","move_right","move_forward","move_back")
         turn = Input.get_axis("turn_right","turn_left")
@@ -197,7 +203,7 @@ func _process(delta: float) -> void:
             _toggle_home()
     var forward := -xr_origin.global_transform.basis.z
     var right := xr_origin.global_transform.basis.x
-    var travel := right*move.x + forward*move.y
+    var travel := right*move.x - forward*move.y
     travel.y = 0
     if travel.length() > 1.0:
         travel = travel.normalized()
