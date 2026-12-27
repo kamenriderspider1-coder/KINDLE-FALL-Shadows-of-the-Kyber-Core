@@ -12,7 +12,7 @@
 - [x] Desktop preview bindings in source (WASD, arrows, E, N, H, F)
 
 ## Not implemented yet
-- [ ] Godot editor import and GDScript parse validation
+- [ ] Godot editor import and GDScript parse validation (automated GitHub Actions workflow added; awaiting first run)
 - [ ] Android export preset, signing configuration, and export toolchain
 - [ ] Exported standalone APK
 - [ ] Quest 2 installation and controller-binding test
