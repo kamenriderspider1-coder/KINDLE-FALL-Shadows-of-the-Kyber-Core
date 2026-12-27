@@ -61,7 +61,6 @@ public static class ConfigureQuestOpenXR
         EditorUtility.SetDirty(general);
         EditorUtility.SetDirty(general.Manager);
         EditorUtility.SetDirty(perTarget);
-        EditorUtility.SetDirty(PlayerSettings.GetObject());
         AssetDatabase.SaveAssets();
         Debug.Log("KINDLE FALL: Android OpenXR loader assigned and Initialize XR on Startup enabled. OpenXR feature profiles still require validation in Project Settings > XR Plug-in Management > OpenXR.");
         if (showDialog)
