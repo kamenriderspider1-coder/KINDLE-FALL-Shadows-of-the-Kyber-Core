@@ -128,12 +128,17 @@ func _add_home() -> void:
     home.name = "PersonalHome"
     home.position = Vector3(0,0,-7)
     world_root.add_child(home)
-    _box(home, Vector3(0,1.25,0), Vector3(5,2.5,4), Color(0.27,0.33,0.36), 0.82)
+    # Build a walk-in shell rather than a solid block so the home is enterable.
+    _box(home, Vector3(0,0.08,0), Vector3(5,0.16,4), Color(0.20,0.25,0.27), 0.82)
     _box(home, Vector3(0,2.58,0), Vector3(5.3,0.16,4.3), Color(0.08,0.14,0.19), 0.62)
-    _box(home, Vector3(0,0.45,2.04), Vector3(1.2,1.1,0.12), Color(0.12,0.48,0.58), 0.24)
-    _box(home, Vector3(-1.55,0.42,-1.0), Vector3(1.0,0.12,0.7), Color(0.35,0.24,0.16), 0.9)
-    _box(home, Vector3(-1.55,0.82,-1.0), Vector3(0.12,0.7,0.12), Color(0.3,0.34,0.38), 0.7)
-    _box(home, Vector3(1.5,0.38,-1.0), Vector3(0.75,0.75,0.75), Color(0.18,0.28,0.32), 0.8)
+    _box(home, Vector3(-2.42,1.28,0), Vector3(0.16,2.4,4), Color(0.27,0.33,0.36), 0.82)
+    _box(home, Vector3(2.42,1.28,0), Vector3(0.16,2.4,4), Color(0.27,0.33,0.36), 0.82)
+    _box(home, Vector3(0,1.28,-1.92), Vector3(4.7,2.4,0.16), Color(0.27,0.33,0.36), 0.82)
+    # Front wall sections leave a central doorway open.
+    _box(home, Vector3(-1.82,1.28,1.92), Vector3(1.35,2.4,0.16), Color(0.27,0.33,0.36), 0.82)
+    _box(home, Vector3(1.82,1.28,1.92), Vector3(1.35,2.4,0.16), Color(0.27,0.33,0.36), 0.82)
+    _box(home, Vector3(0,2.22,1.92), Vector3(2.3,0.52,0.16), Color(0.27,0.33,0.36), 0.82)
+    _box(home, Vector3(0,0.45,2.02), Vector3(1.2,1.1,0.08), Color(0.12,0.48,0.58), 0.24)
     var sign := Label3D.new()
     sign.text = "YOUR STRATOS HOME"
     sign.font_size = 40
@@ -330,7 +335,7 @@ func _interact() -> void:
 func _toggle_home() -> void:
     home_mode = not home_mode
     if home_mode:
-        xr_origin.global_position = Vector3(0,0,-4.5)
+        xr_origin.global_position = Vector3(0,0,-5.8)
         _show_message("PERSONAL HOME\nA / trigger places the next furnishing.\nDesktop: F places furniture.\nYour placements save locally.")
     else:
         _show_message("STRATOS\nExplore the outpost and discover new locations.")
