@@ -61,6 +61,9 @@ public sealed class FabricationWorkbench : MonoBehaviour
         ghost.transform.SetParent(finishedItemAnchor!=null?finishedItemAnchor:manufacturingSurface,true);
         var part=ghost.AddComponent<PlaceableBuildingPart>();
         part.Configure(SelectedItem,FabricationCatalog.GetMaterial(selectedMaterial),selectedDimensions);
+        var body=ghost.AddComponent<Rigidbody>();
+        body.isKinematic=true;
+        body.useGravity=false;
         FinishedItem=ghost;
         SetLights(false);
         manufacturing=false;
