@@ -9,6 +9,10 @@ public sealed class StratosWorkshopBootstrap : MonoBehaviour
         if (FindObjectOfType<DeviceGraphicsProfiles>() == null)
             new GameObject("Headset Graphics Profiles").AddComponent<DeviceGraphicsProfiles>();
 
+        // Stratos runs a continuous local day/night cycle.
+        if (FindObjectOfType<StratosDayNightCycle>() == null)
+            new GameObject("Stratos Day Night Cycle").AddComponent<StratosDayNightCycle>();
+
         // Native XR camera/controller runtime. The Android OpenXR loader is
         // assigned by the Editor setup script in Assets/Editor.
         if (FindObjectOfType<QuestXRRuntime>() == null)
