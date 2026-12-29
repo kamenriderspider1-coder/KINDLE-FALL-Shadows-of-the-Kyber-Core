@@ -11,6 +11,8 @@ public sealed class ForcePulseAbility : MonoBehaviour
     public LayerMask affectedLayers = ~0;
     float nextUseTime;
 
+    public void TriggerForce() { UseForce(); }
+
     public bool UseForce()
     {
         if (Time.time < nextUseTime) return false;
