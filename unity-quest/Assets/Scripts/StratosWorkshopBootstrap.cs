@@ -58,8 +58,13 @@ public sealed class StratosWorkshopBootstrap : MonoBehaviour
         var scroll=panel.AddComponent<UnityEngine.UI.ScrollRect>();
         scroll.viewport=viewportRect; scroll.content=listRect; scroll.horizontal=false; scroll.vertical=true;
         tablet.content=listRect;
-        var title=CreateText("WORKBENCH CATALOG",canvasGo.transform,new Vector2(0,230),new Vector2(850,60),32);
-        title.color=Color.cyan;
+        var title=CreateText("KINDLE FALL: SHADOWS OF THE KYBER CORE",canvasGo.transform,new Vector2(0,230),new Vector2(850,60),27);
+        title.alignment=TextAnchor.MiddleCenter;
+        title.fontStyle=FontStyle.Bold;
+        title.color=new Color(0.35f,0.9f,1f,1f);
+        var subtitle=CreateText("STRATOS // ADVANCED HOME FABRICATION",canvasGo.transform,new Vector2(0,185),new Vector2(850,34),16);
+        subtitle.alignment=TextAnchor.MiddleCenter;
+        subtitle.color=new Color(0.65f,0.82f,0.92f,1f);
     }
 
     static GameObject CreateBox(string name,Vector3 pos,Vector3 scale,Color color)
