@@ -28,7 +28,7 @@ public sealed class EnergyBladeController : MonoBehaviour
         blade.name = "Energy Blade";
         blade.transform.SetParent(hand, false);
         blade.transform.localPosition = new Vector3(0f, 0f, 0.62f);
-        blade.transform.localRotation = Quaternion.identity;
+        blade.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         blade.transform.localScale = new Vector3(bladeRadius, bladeLength * 0.5f, bladeRadius);
         var renderer = blade.GetComponent<Renderer>();
         renderer.material = new Material(Shader.Find("Standard"));
