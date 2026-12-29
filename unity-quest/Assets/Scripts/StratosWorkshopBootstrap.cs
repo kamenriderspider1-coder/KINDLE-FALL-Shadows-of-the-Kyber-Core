@@ -18,6 +18,21 @@ public sealed class StratosWorkshopBootstrap : MonoBehaviour
         if (FindObjectOfType<QuestXRRuntime>() == null)
             new GameObject("Quest XR Runtime").AddComponent<QuestXRRuntime>();
 
+        // First playable combat controls: left-hand energy blade, right-hand Force pulse.
+        var xrRuntime = FindObjectOfType<QuestXRRuntime>();
+        if (xrRuntime != null)
+        {
+            var saber = xrRuntime.leftController.gameObject.GetComponent<EnergyBladeController>();
+            if (saber == null) saber = xrRuntime.leftController.gameObject.AddComponent<EnergyBladeController>();
+            saber.hand = xrRuntime.leftController;
+            xrRuntime.onSaberToggle.AddListener(saber.Toggle);
+
+            var force = xrRuntime.rightController.gameObject.GetComponent<ForcePulseAbility>();
+            if (force == null) force = xrRuntime.rightController.gameObject.AddComponent<ForcePulseAbility>();
+            force.aimOrigin = xrRuntime.rightController;
+            xrRuntime.onForce.AddListener(force.TriggerForce);
+        }
+
         RenderSettings.ambientLight = new Color(0.28f,0.34f,0.42f);
         RenderSettings.ambientIntensity = 0.8f;
         CreateBox("Workshop Floor",new Vector3(0,-0.12f,0),new Vector3(12,0.2f,12),new Color(0.12f,0.16f,0.2f));
