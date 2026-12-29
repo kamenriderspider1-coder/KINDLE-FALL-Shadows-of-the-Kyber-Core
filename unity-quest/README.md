@@ -33,6 +33,9 @@ This is still a first compatibility layer, not a finished XRI interaction rig. F
 - Create the XR Origin scene and wire the scripts to their serialized references.
 - Build an Android APK, install on Quest 2, then profile each headset independently.
 
+### Branded Stratos starter scene
+The runtime workshop UI now displays the official title, **KINDLE FALL: SHADOWS OF THE KYBER CORE**, with a Stratos fabrication subtitle. A lightweight continuous day/night cycle is started automatically in the boot scene. Its default full cycle is 12 real-world minutes and it updates directional sunlight, ambient light and fog without requiring per-frame asset loading.
+
 ### Current status
 This is source scaffolding with an initial Quest OpenXR runtime/input layer, **not yet a verified APK**. No Unity editor/build runner or physical Quest is available in this automation. The existing Godot APK pipeline is separate and its most recent run failed during export because Godot reported export-preset configuration errors. The Unity branch needs its own licensed Unity build environment before an APK can be produced.
 
