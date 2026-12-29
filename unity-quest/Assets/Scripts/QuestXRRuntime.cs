@@ -25,6 +25,8 @@ public sealed class QuestXRRuntime : MonoBehaviour
 
     [Header("Events")]
     public UnityEvent onConfirm = new UnityEvent();
+    public UnityEvent onForce = new UnityEvent();
+    public UnityEvent onSaberToggle = new UnityEvent();
     public UnityEvent onJump = new UnityEvent();
     public UnityEvent onCharacterMenu = new UnityEvent();
     public UnityEvent onMapMenu = new UnityEvent();
@@ -146,9 +148,9 @@ public sealed class QuestXRRuntime : MonoBehaviour
         bool lg = ReadButton(left, CommonUsages.gripButton);
         bool rg = ReadButton(right, CommonUsages.gripButton);
 
-        if (a && !lastA) { onConfirm.Invoke(); InteractAlongRay(rightController); }
+        if (a && !lastA) { onForce.Invoke(); }
         if (b && !lastB) { jumpRequested = true; onJump.Invoke(); }
-        if (x && !lastX) onCharacterMenu.Invoke();
+        if (x && !lastX) { onSaberToggle.Invoke(); onCharacterMenu.Invoke(); }
         if (y && !lastY) onMapMenu.Invoke();
         if (lg && !lastLeftGrip) { TryGrab(leftController, ref leftHeld); onLeftGrab.Invoke(); }
         if (!lg && lastLeftGrip) Release(ref leftHeld);
